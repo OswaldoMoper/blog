@@ -71,3 +71,52 @@
 #message {
     margin-bottom: 40px;
 }
+
+/* Print content pages as a plain one-column document */
+@media print {
+    @page {
+        margin: 1.5cm;
+    }
+
+    .navbar,
+    .breadcrumb,
+    .footer {
+        display: none;
+    }
+
+    a[href]:after {
+        content: none !important;
+    }
+
+    body {
+        font-size: 10.5pt;
+    }
+
+    h1 {
+        margin-top: 0;
+        font-size: 20pt;
+    }
+
+    h2 {
+        margin-top: 12pt;
+        font-size: 13pt;
+        border-bottom: 1px solid #999;
+    }
+
+    h3 {
+        margin-top: 8pt;
+        font-size: 11pt;
+        font-weight: bold;
+    }
+
+    h2,
+    h3 {
+        page-break-after: avoid;
+    }
+
+    body li {
+        line-height: 1.35;
+        font-size: inherit;
+        page-break-inside: avoid;
+    }
+}
