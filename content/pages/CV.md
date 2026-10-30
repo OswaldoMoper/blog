@@ -11,6 +11,8 @@ description: "CV de Oscar Oswaldo Moya Pérez: ingeniero de software e infraestr
 [github.com/OswaldoMoper](https://github.com/OswaldoMoper) ·
 [oswaldomoper.com](https://oswaldomoper.com)
 
+<button type="button" class="btn btn-info no-print" onclick="window.print()">Descargar PDF</button>
+
 ## Perfil
 
 Ingeniero de software con 4 años y medio en una plataforma web en producción: backend, autenticación,

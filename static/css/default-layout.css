@@ -80,7 +80,8 @@
 
     .navbar,
     .breadcrumb,
-    .footer {
+    .footer,
+    .no-print {
         display: none;
     }
 
