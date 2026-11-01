@@ -69,7 +69,7 @@ Plataforma científica con **3,005 usuarios registrados** y dos sitios en produc
 
 - Participé ampliamente en el desarrollo en Java de **SIMOT**, una app de Google Play que mostraba en tiempo
   casi real dónde iban los camiones de transporte público de Querétaro, a partir de la ubicación que
-  compartían los propios usuarios. **463 instalaciones en su primer mes** (feb. 2019).
+  compartían los propios usuarios. **463 instalaciones en 30 días** (feb. 2019).
 - Trabajé con Google Maps, un servidor remoto de la Facultad de Ingeniería que recibía y servía las
   ubicaciones, y Crashlytics para el seguimiento de fallos.
 - Hice pruebas alfa y beta antes, durante y después de la publicación, con emulador y depuración en
