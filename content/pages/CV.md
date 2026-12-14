@@ -15,7 +15,7 @@ description: "CV de Oscar Oswaldo Moya Pérez: ingeniero de software e infraestr
 
 ## Perfil
 
-Ingeniero de software con 4 años y medio en una plataforma web en producción: backend, autenticación,
+Ingeniero de software e infraestructura con 4 años y medio en una plataforma web en producción: backend, autenticación,
 bases de datos, despliegue y operación de servidores. Diseño la infraestructura para que un servidor se
 reconstruya y se despliegue con un comando, y para que los fallos avisen antes de que los note un usuario.
 Coordino el trabajo técnico de un equipo pequeño con planes que ya traen las decisiones tomadas.
@@ -48,7 +48,8 @@ Plataforma científica con **3,005 usuarios registrados** y dos sitios en produc
   y apuntaron los dominios nuevos, y quedó igual que antes el mismo día en que se liberaron los originales.
 - Resolví vulnerabilidades y añadí comprobaciones que verifican en cada despliegue las reglas de seguridad
   de cada servidor.
-- Escribo los planes de trabajo de dos desarrolladores del equipo, con las decisiones técnicas ya tomadas.
+- Escribo los planes de trabajo de dos desarrolladores del equipo, con las decisiones técnicas ya tomadas, y
+  reviso sus cambios por pull request en GitHub.
 
 **DevOps Engineer** · oct. 2023 – nov. 2024 · medio tiempo
 
@@ -94,8 +95,10 @@ Plataforma científica con **3,005 usuarios registrados** y dos sitios en produc
 - **Lenguajes**: Haskell, SQL, Nix, C++, Python, JavaScript/TypeScript, Java (Android), HTML/CSS, R.
 - **Backend**: Yesod, Servant, APIs REST, WebSockets, autenticación y autorización.
 - **Bases de datos**: PostgreSQL (diseño de esquema, migraciones, respaldos).
-- **Infraestructura**: NixOS, flakes, deploy-rs, GitHub Actions, Linux, Cloudflare, Hetzner.
+- **Infraestructura**: NixOS, flakes, deploy-rs, GitHub Actions, Linux, DNS, Cloudflare, Hetzner,
+  fail2ban/SSH endurecido.
 - **Calidad**: hspec, QuickCheck, pruebas golden, Playwright, pruebas diferenciales.
+- **Coordinación**: planes de trabajo, pull requests y revisión de código en GitHub, documentación técnica.
 
 ## Educación
 
