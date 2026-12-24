@@ -99,14 +99,15 @@ loadContentPages = do
 
 -- | Build the navbar from three sources under a single ordering: Home (pinned
 -- first), content pages (by numeric filename prefix), and external/off-site
--- links (NixTalk), which sort last. Pages without a numeric prefix fall after
--- the numbered ones; external links use 'maxBound' so they always trail.
+-- links (NixTalk, DashboardF1), which sort last. Pages without a numeric prefix
+-- fall after the numbered ones; external links use 'maxBound' so they always
+-- trail.
 buildNav :: [Doc] -> [NavItem]
 buildNav docs =
-  NavItem "Home" "/" : map snd (sortOn fst (pageEntries ++ externalNav))
+  navItem "Home" "/" : map snd (sortOn fst (pageEntries ++ externalNav))
   where
     pageEntries =
-      [ (fromMaybe defaultOrder (dmOrder m), NavItem (dmNavLabel m) ("/" <> dmSlug m <> "/"))
+      [ (fromMaybe defaultOrder (dmOrder m), navItem (dmNavLabel m) ("/" <> dmSlug m <> "/"))
       | doc <- docs
       , let m = docMeta doc
       , dmInNav m
@@ -114,7 +115,13 @@ buildNav docs =
     defaultOrder = 1000 :: Int
     -- External / off-site links, ordered after every content page.
     externalNav =
-      [ (maxBound, NavItem "NixTalk" "https://nixtalk.oswaldomoper.com") ]
+      [ (maxBound, navItem "NixTalk" "https://nixtalk.oswaldomoper.com")
+      , (maxBound, NavItem
+          { niLabel = "DashboardF1"
+          , niHref  = "https://dashboardf1.oswaldomoper.com"
+          , niProbe = Just "https://dashboardf1.oswaldomoper.com/api/site"
+          })
+      ]
 
 renderHome :: SiteConfig -> Html ()
 renderHome cfg = staticLayout StaticPage

@@ -16,14 +16,18 @@
 -- never has to build a @Route App@ or a @Render@ function.
 module StaticGen.StaticLayout
   ( NavItem (..)
+  , navItem
   , StaticPage (..)
   , staticLayout
   , staticNavBar
   , staticPageContent
   ) where
 
-import           Control.Monad                  (forM_, replicateM_, unless)
+import           Control.Monad                  (forM_, replicateM_, unless,
+                                                 when)
+import           Data.Maybe                     (isJust)
 import           Data.Text                      (Text)
+import qualified Data.Text                      as T
 import           Lucid
 import           Lucid.Base                     (makeAttribute)
 
@@ -33,7 +37,14 @@ import           LucidTemplates.DefaultTemplate (defaultFooter)
 data NavItem = NavItem
   { niLabel :: Text
   , niHref  :: Text
+  , niProbe :: Maybe Text
+    -- ^ When set, the entry stays hidden until this URL answers the visitor's
+    -- browser with a 2xx JSON body. The URL must allow the site's origin (CORS).
   }
+
+-- | An entry that is always visible.
+navItem :: Text -> Text -> NavItem
+navItem label href = NavItem { niLabel = label, niHref = href, niProbe = Nothing }
 
 -- | Everything the static layout needs to render a full document. No
 -- @Route App@, no @PageContent@, no CSRF.
@@ -71,6 +82,7 @@ staticLayout sp = do
       staticNavBar (spNav sp) (spActiveHref sp)
       staticPageContent (spIsHome sp) (spTitle sp) (spBody sp)
       defaultFooter (spCopyright sp)
+      when (any (isJust . niProbe) (spNav sp)) $ script_ probeScript
 
 -- | Bootstrap-3 navbar. Mirrors 'LucidTemplates.DefaultTemplate.defaultNavBar'
 -- but matches the active item by href instead of @Route App@.
@@ -89,9 +101,27 @@ staticNavBar items mactive =
           replicateM_ 3 $ span_ [ class_ "icon-bar" ] mempty
       div_ [ id_ "navbar", class_ "collapse navbar-collapse" ] $
         ul_ [ class_ "nav navbar-nav" ] $
-          forM_ items $ \(NavItem label href) ->
-            li_ [ class_ (if Just href == mactive then "active" else "") ] $
-              a_ [ href_ href ] (toHtml label)
+          forM_ items $ \item -> case niProbe item of
+            Nothing ->
+              li_ [ class_ (if Just (niHref item) == mactive then "active" else "") ] (link item)
+            Just url ->
+              li_ [ class_ "hidden", data_ "probe" url ] (link item)
+  where
+    link :: NavItem -> Html ()
+    link item = a_ [ href_ (niHref item) ] (toHtml (niLabel item))
+
+-- | Reveals each probed navbar entry whose URL answers within five seconds.
+probeScript :: Text
+probeScript = T.concat
+  [ "document.querySelectorAll('[data-probe]').forEach(function (li) {"
+  , "var ctl = new AbortController();"
+  , "setTimeout(function () { ctl.abort(); }, 5000);"
+  , "fetch(li.dataset.probe, { signal: ctl.signal, cache: 'no-store', credentials: 'omit' })"
+  , ".then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })"
+  , ".then(function () { li.classList.remove('hidden'); })"
+  , ".catch(function () {});"
+  , "});"
+  ]
 
 -- | Page body wrapper. Mirrors
 -- 'LucidTemplates.DefaultTemplate.defaultPageContent': the home page renders
