@@ -83,8 +83,8 @@ Plataforma científica con **3,005 usuarios registrados** y dos sitios en produc
   Es la base de la infraestructura de producción de Rdataa.
 - **[dashboardF1](https://github.com/OswaldoMoper/dashboardF1)** — dashboard de Fórmula 1 en vivo: backend
   Servant con REST y WebSockets, frontend Reflex, microservicio Python de telemetría y entorno Nix.
-- **[blog](https://github.com/OswaldoMoper/blog)** — este sitio: Yesod y Lucid, generado como sitio
-  estático y desplegado con GitHub Actions.
+- **[blog](https://github.com/OswaldoMoper/blog)** — este sitio: generador estático propio en Haskell
+  con Lucid, construido con Nix y desplegado con GitHub Actions.
 - **[Análisis de datos de F1](https://github.com/OswaldoMoper/Mathematical_Data_Analysis)** — integración de
   más de 10 tablas, ingeniería de variables y modelos de regresión (R² = 0.97) para predecir posiciones.
 - **[nixTalk](https://github.com/OswaldoMoper/nixTalk)** — charla sobre programación funcional con Yesod y
