@@ -1,19 +1,8 @@
 {-# LANGUAGE ExtendedDefaultRules #-}
 {-# LANGUAGE OverloadedStrings    #-}
 
--- | A route-free, server-free layout used by the static-site generator.
---
--- It deliberately mirrors the HTML produced by
--- 'LucidTemplates.DefaultTemplate.defaultLayoutWrapper' (same Bootstrap-3
--- markup) but drops everything that only makes sense inside the live Yesod
--- server: the CSRF script, the @PageContent@-derived @pageHead@/@pageBody@,
--- and the hash-named stylesheet route produced by @addStaticContent@.
---
--- The genuinely pure helpers are shared with the live layout
--- ('LucidTemplates.HomeTemplate.homepageTemplate' and
--- 'LucidTemplates.DefaultTemplate.defaultFooter'); only the nav/content
--- helpers are reimplemented here against plain 'Text' hrefs so the generator
--- never has to build a @Route App@ or a @Render@ function.
+-- | The Bootstrap 3 layout shared by every page of the site: navbar, page body
+-- and footer.
 module StaticGen.StaticLayout
   ( NavItem (..)
   , navItem
@@ -23,17 +12,14 @@ module StaticGen.StaticLayout
   , staticPageContent
   ) where
 
-import           Control.Monad                  (forM_, replicateM_, unless,
-                                                 when)
-import           Data.Maybe                     (isJust)
-import           Data.Text                      (Text)
-import qualified Data.Text                      as T
+import           Control.Monad (forM_, replicateM_, unless, when)
+import           Data.Maybe    (isJust)
+import           Data.Text     (Text)
+import qualified Data.Text     as T
 import           Lucid
-import           Lucid.Base                     (makeAttribute)
+import           Lucid.Base    (makeAttribute)
 
-import           LucidTemplates.DefaultTemplate (defaultFooter)
-
--- | A navbar entry. Route-free: just a label and an absolute href.
+-- | A navbar entry: a label and its href.
 data NavItem = NavItem
   { niLabel :: Text
   , niHref  :: Text
@@ -46,8 +32,7 @@ data NavItem = NavItem
 navItem :: Text -> Text -> NavItem
 navItem label href = NavItem { niLabel = label, niHref = href, niProbe = Nothing }
 
--- | Everything the static layout needs to render a full document. No
--- @Route App@, no @PageContent@, no CSRF.
+-- | Everything the layout needs to render a full document.
 data StaticPage = StaticPage
   { spTitle       :: Text         -- ^ <title> and breadcrumb label
   , spDescription :: Text         -- ^ real meta description (no placeholder)
@@ -81,11 +66,10 @@ staticLayout sp = do
     body_ $ do
       staticNavBar (spNav sp) (spActiveHref sp)
       staticPageContent (spIsHome sp) (spTitle sp) (spBody sp)
-      defaultFooter (spCopyright sp)
+      staticFooter (spCopyright sp)
       when (any (isJust . niProbe) (spNav sp)) $ script_ probeScript
 
--- | Bootstrap-3 navbar. Mirrors 'LucidTemplates.DefaultTemplate.defaultNavBar'
--- but matches the active item by href instead of @Route App@.
+-- | Bootstrap 3 navbar. The entry whose href matches gets the "active" class.
 staticNavBar :: [NavItem] -> Maybe Text -> Html ()
 staticNavBar items mactive =
   nav_ [ class_ "navbar navbar-default navbar-static-top" ] $
@@ -123,9 +107,8 @@ probeScript = T.concat
   , "});"
   ]
 
--- | Page body wrapper. Mirrors
--- 'LucidTemplates.DefaultTemplate.defaultPageContent': the home page renders
--- its widget full-bleed, everything else gets a breadcrumb + container/row.
+-- | Page body wrapper: the home page renders its widget full-bleed, everything
+-- else gets a breadcrumb and a container.
 staticPageContent :: Bool -> Text -> Html () -> Html ()
 staticPageContent isHome title widget = do
   unless isHome $
@@ -138,3 +121,8 @@ staticPageContent isHome title widget = do
     else div_ [ class_ "container" ] $
            div_ [ class_ "row" ] $
              div_ [ class_ "col-md-12" ] widget
+
+staticFooter :: Text -> Html ()
+staticFooter copyright = footer_ [ class_ "footer" ] $
+  div_ [ class_ "container" ] $
+    p_ [ class_ "text-muted" ] (toHtml copyright)

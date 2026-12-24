@@ -1,11 +1,8 @@
 {-# LANGUAGE ExtendedDefaultRules #-}
-{-# LANGUAGE NoImplicitPrelude    #-}
 {-# LANGUAGE OverloadedStrings    #-}
-{-# LANGUAGE ScopedTypeVariables  #-}
 
-module LucidTemplates.HomeTemplate where
+module LucidTemplates.HomeTemplate (homepageTemplate) where
 
-import           Import     hiding (Html, for_, toHtml, (==.))
 import           Lucid
 
 homepageTemplate :: Html ()

@@ -1,8 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Static-site generator. Renders the blog's Lucid templates to disk so the
--- result can be served by GitHub Pages. It reuses the pure templates from the
--- @blog@ library and never starts a Warp server.
+-- | Static-site generator. Renders the Lucid templates and the Markdown pages to
+-- disk so the result can be served by GitHub Pages.
 module Main (main) where
 
 import           Control.Monad               (forM, forM_)
@@ -34,9 +33,7 @@ data SiteConfig = SiteConfig
   , scNav       :: [NavItem]
   }
 
--- | Stylesheet order mirrors the live server: bootstrap first (loaded via
--- @addStylesheetRemote@ in Foundation), then the site/layout CSS that the
--- server concatenates at runtime.
+-- | Stylesheets in load order: Bootstrap first, so the site's own CSS wins.
 siteCss :: [Text]
 siteCss =
   [ "/static/css/bootstrap.css"
