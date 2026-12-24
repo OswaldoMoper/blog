@@ -57,7 +57,7 @@ main = do
   docs <- loadContentPages
   let cfg = SiteConfig
         { scOutDir    = outDir
-        , scDomain    = "OswaldoMoper.com"
+        , scDomain    = "oswaldomoper.com"
         , scCopyright = "© 2025-2026 Oswaldo Moper."
         , scNav       = buildNav docs
         }
