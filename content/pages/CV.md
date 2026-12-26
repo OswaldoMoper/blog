@@ -11,7 +11,7 @@ description: "CV de Oscar Oswaldo Moya Pérez: ingeniero de software e infraestr
 [github.com/OswaldoMoper](https://github.com/OswaldoMoper) ·
 [oswaldomoper.com](https://oswaldomoper.com)
 
-<button type="button" class="btn btn-info no-print" onclick="window.print()">Descargar PDF</button>
+<a class="btn btn-info no-print" href="/cv/cv-oswaldo-moper.pdf" download>Descargar PDF</a>
 
 ## Perfil
 

@@ -33,12 +33,33 @@
           packages = {
             default = config.haskellProjects.default.outputs.packages.blog.package;
 
-            static-site = pkgs.runCommand "static-site" {
-              nativeBuildInputs = [ self'.packages.default ];
-            } ''
+            static-site = pkgs.runCommand "static-site"
+              {
+                nativeBuildInputs = [ self'.packages.default pkgs.python3 pkgs.poppler-utils ];
+                CHROMIUM = "${pkgs.playwright-driver.passthru.components.chromium-headless-shell}/chrome-headless-shell-linux64/chrome-headless-shell";
+                FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.lato ]; };
+              } ''
               mkdir -p "$out"
               export SITE_OUT="$out"
               static-gen
+
+              export HOME="$TMPDIR"
+              python3 -m http.server 8704 --bind 127.0.0.1 --directory "$out" &
+              server=$!
+              until (exec 3<>/dev/tcp/127.0.0.1/8704) 2>/dev/null; do
+                kill -0 "$server"
+                sleep 0.1
+              done
+              pdf="$out/cv/cv-oswaldo-moper.pdf"
+              "$CHROMIUM" --no-sandbox --no-pdf-header-footer --print-to-pdf="$pdf" http://127.0.0.1:8704/cv/
+              kill "$server"
+              # Fixed dates of the same length keep the PDF reproducible and its offsets valid.
+              LC_ALL=C sed -i -E 's/D:[0-9]{14}/D:20000101000000/g' "$pdf"
+              pages=$(pdfinfo "$pdf" | awk '/^Pages:/ { print $2 }')
+              if [ "$pages" != 2 ]; then
+                echo "The CV must print on 2 pages, got $pages" >&2
+                exit 1
+              fi
             '';
             blog-dev = pkgs.writeShellApplication {
               name = "blog-dev";

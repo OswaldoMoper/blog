@@ -68,6 +68,8 @@ source, page or stylesheet changes; reload the browser to see the result. If a c
 version stays up and the error shows in the terminal. Nothing is deleted: a renamed or removed page stays in
 `dist-newstyle/dev-site` until that directory is deleted.
 
+The CV's PDF is printed only by `nix build .#static-site`, so its download button has nothing to fetch under `nix run .#dev`.
+
 ## 🌐 Building the site
 
 `static-gen` writes the home page, every Markdown page under `content/pages/`, the CSS and favicon, plus a
