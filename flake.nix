@@ -19,6 +19,9 @@
           haskellProjects.default = {
             projectRoot = ./.;
             basePackages = pkgs.haskell.packages.ghc96;
+            settings.blog.custom = drv: pkgs.haskell.lib.compose.overrideCabal {
+              preCheck = ''export PATH="$PWD/dist/build/static-gen:$PATH"'';
+            } drv;
             devShell = {
               tools = hp: {
                 cabal = hp.cabal-install;

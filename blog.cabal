@@ -43,3 +43,29 @@ executable static-gen
     , text
     , yaml ==0.11.*
   default-language: Haskell2010
+
+test-suite generator-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Content
+  hs-source-dirs:
+      test
+      gen
+  ghc-options: -Wall
+  build-tool-depends:
+      blog:static-gen
+  build-depends:
+      aeson
+    , base >=4.9.1.0 && <5
+    , bytestring
+    , cmark-gfm
+    , directory >=1.1 && <1.4
+    , filepath
+    , hspec
+    , lucid
+    , process
+    , temporary
+    , text
+    , yaml ==0.11.*
+  default-language: Haskell2010
