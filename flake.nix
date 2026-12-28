@@ -18,18 +18,19 @@
         perSystem = {self', system, lib, config, pkgs, ...}: {
           haskellProjects.default = {
             projectRoot = ./.;
-            basePackages = pkgs.haskell.packages.ghc96;
+            basePackages = pkgs.haskell.packages.ghc910;
             settings.blog.custom = drv: pkgs.haskell.lib.compose.overrideCabal {
               preCheck = ''export PATH="$PWD/dist/build/static-gen:$PATH"'';
             } drv;
             devShell = {
               tools = hp: {
-                cabal = hp.cabal-install;
+                cabal-install = pkgs.cabal-install;
                 hlint = hp.hlint;
                 haskell-language-server = hp.haskell-language-server;
                 stylish-haskell = hp.stylish-haskell;
               };
               hlsCheck.enable = false;
+              hoogle = false;
             };
           };
 
