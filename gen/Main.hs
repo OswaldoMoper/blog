@@ -97,23 +97,26 @@ loadContentPages = do
 -- | Build the navbar from three sources under a single ordering: Home (pinned
 -- first), content pages (by numeric filename prefix), and external/off-site
 -- links (NixTalk, DashboardF1), which sort last. Pages without a numeric prefix
--- fall after the numbered ones; external links use 'maxBound' so they always
--- trail.
+-- fall after the numbered ones, by label ignoring case; external links use
+-- 'maxBound' so they always trail, in the order listed.
 buildNav :: [Doc] -> [NavItem]
 buildNav docs =
   navItem "Home" "/" : map snd (sortOn fst (pageEntries ++ externalNav))
   where
     pageEntries =
-      [ (fromMaybe defaultOrder (dmOrder m), navItem (dmNavLabel m) ("/" <> dmSlug m <> "/"))
+      [ (sortKey m, navItem (dmNavLabel m) ("/" <> dmSlug m <> "/"))
       | doc <- docs
       , let m = docMeta doc
       , dmInNav m
       ]
+    sortKey m = case dmOrder m of
+      Just n  -> (n, "")
+      Nothing -> (defaultOrder, T.toLower (dmNavLabel m))
     defaultOrder = 1000 :: Int
     -- External / off-site links, ordered after every content page.
     externalNav =
-      [ (maxBound, navItem "NixTalk" "https://nixtalk.oswaldomoper.com")
-      , (maxBound, NavItem
+      [ ((maxBound, ""), navItem "NixTalk" "https://nixtalk.oswaldomoper.com")
+      , ((maxBound, ""), NavItem
           { niLabel = "DashboardF1"
           , niHref  = "https://dashboardf1.oswaldomoper.com"
           , niProbe = Just "https://dashboardf1.oswaldomoper.com/api/site"

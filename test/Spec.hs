@@ -3,6 +3,7 @@
 module Main (main) where
 
 import qualified Data.ByteString    as BS
+import           Data.Foldable      (for_)
 import           Data.List          (isPrefixOf)
 import           Data.Text          (Text)
 import qualified Data.Text          as T
@@ -73,7 +74,7 @@ main = hspec $ do
           (dmOrder (docMeta nine), dmOrder (docMeta eleven))
             `shouldBe` (Just 9, Just 11)
 
-  describe "generated site" $ beforeAll generateHome $ do
+  describe "generated site" $ beforeAll (generateHome numberedAndNot) $ do
     it "orders the menu as Home, numbered pages by number, other pages, external links" $ \home ->
       menu home `shouldBe`
         [ "/\">Home"
@@ -89,15 +90,39 @@ main = hspec $ do
         "<li class=\"hidden\" data-probe=\"https://dashboardf1.oswaldomoper.com/api/site\">\
         \<a href=\"https://dashboardf1.oswaldomoper.com\">DashboardF1</a></li>"
 
+  describe "pages without a number" $
+    it "are ordered by label, ignoring case, however the files were created" $ do
+      let names = ["about.md", "cactus.md", "CV.md", "delta.md"]
+      for_ [names, reverse names] $ \created -> do
+        home <- generateHome [(name, "Body\n") | name <- created]
+        menu home `shouldBe`
+          [ "/\">Home"
+          , "/about/\">About"
+          , "/cactus/\">Cactus"
+          , "/cv/\">CV"
+          , "/delta/\">Delta"
+          , "https://nixtalk.oswaldomoper.com\">NixTalk"
+          , "https://dashboardf1.oswaldomoper.com\">DashboardF1"
+          ]
+
+numberedAndNot :: [(FilePath, String)]
+numberedAndNot =
+  [ ("11-alpha.md", "Body\n")
+  , ("9-zulu.md", "Body\n")
+  , ("bravo.md", "Body\n")
+  , ("1-hidden.md", "---\ninNav: false\n---\nBody\n")
+  ]
+
 withDoc :: FilePath -> Text -> (Doc -> Expectation) -> Expectation
 withDoc path input check = either expectationFailure check (parseDoc path input)
 
 errorOf :: Either String Doc -> Maybe String
 errorOf = either Just (const Nothing)
 
--- | Run @static-gen@ over invented pages and return the home page it writes.
-generateHome :: IO Text
-generateHome = withSystemTempDirectory "generator-test" $ \tmp -> do
+-- | Run @static-gen@ over the given content pages, created in list order, and
+-- return the home page it writes.
+generateHome :: [(FilePath, String)] -> IO Text
+generateHome pages = withSystemTempDirectory "generator-test" $ \tmp -> do
   let dataDir = tmp </> "data"
       outDir  = tmp </> "site"
       write path body = do
@@ -110,10 +135,7 @@ generateHome = withSystemTempDirectory "generator-test" $ \tmp -> do
     , "config/robots.txt"
     , "config/favicon.ico"
     ]
-  write "content/pages/11-alpha.md" "Body\n"
-  write "content/pages/9-zulu.md" "Body\n"
-  write "content/pages/bravo.md" "Body\n"
-  write "content/pages/1-hidden.md" "---\ninNav: false\n---\nBody\n"
+  mapM_ (\(name, body) -> write ("content/pages" </> name) body) pages
   inherited <- getEnvironment
   let overrides = [("blog_datadir", dataDir), ("SITE_OUT", outDir)]
       command = (proc "static-gen" [])

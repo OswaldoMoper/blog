@@ -42,6 +42,7 @@ A generator (`static-gen`) renders pure Lucid templates and Markdown pages to pl
 │   ├── LucidTemplates/            # home page
 │   └── StaticGen/                 # layout: navbar, page body, footer
 ├── static/css/
+├── test/                          # generator tests, run before the site builds
 ├── blog.cabal
 ├── flake.lock
 └── flake.nix
